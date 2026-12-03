@@ -27,8 +27,7 @@ CorrelationId**.
 
 **Behavior:**
 
-1. **Server sends heartbeat** to client at intervals (heartbeat/2 seconds)
-1. **Server sends heartbeat** to client only when it sent no other data in the last heartbeat interval
+1. **The server can send a heartbeat** only if it sent no other data during the last heartbeat/2 seconds.
 2. **Client must echo** the heartbeat back immediately
 3. **The client closes the connection** after two heartbeat intervals without inbound data.
 
@@ -69,8 +68,6 @@ $stream->readLoop();
 use CrazyGoat\RabbitStream\Request\HeartbeatRequestV1;
 
 // Send a heartbeat (rarely needed - the client sends and echoes heartbeats automatically)
-$stream->sendMessage(new HeartbeatRequestV1());
-```
 $stream->sendMessage(new HeartbeatRequestV1());
 ```
 

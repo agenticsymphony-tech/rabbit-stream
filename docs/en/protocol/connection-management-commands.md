@@ -47,9 +47,10 @@ an internal handler. The handler echoes a Heartbeat frame back to the server and
 runs the callback registered with `onHeartbeat()`, if any.
 
 The client also sends its own heartbeats. While a library call waits for data, the client
-sends a Heartbeat frame when it wrote nothing to the server for one heartbeat interval. It
-closes the connection and throws `ConnectionException` after two heartbeat intervals
-without inbound data.
+sends a Heartbeat frame when it wrote nothing to the server for one heartbeat interval.
+The client closes the connection after two heartbeat intervals without inbound data.
+If the connection-lost handlers return normally, the client throws `ConnectionException`.
+If a connection-lost handler throws an exception, that exception can reach the caller instead.
 
 Your application code never sees heartbeat frames - they are handled internally. To
 observe them, register a callback (it runs after each echo):
@@ -174,10 +175,11 @@ internal handler. The handler reads the correlation ID, the closing code and the
 reason, and stores the code and the reason. It sends a `CloseResponse` (`0x8016`) with the
 server's correlation ID and response code `0x0001` (OK), and then closes the socket.
 
-After that, `readMessage()` and `request()` throw a `ConnectionException`, and `readLoop()`
-returns. The exception gives the closing code and the reason through
-`getServerCloseCode()` and `getServerCloseReason()` (see "Handle Server-Initiated Closes"
-under Best Practices below).
+If the connection-lost handlers return normally, `readMessage()` and `request()`
+throw `ConnectionException`, and `readLoop()` returns.
+This `ConnectionException` gives the closing code and the reason through `getServerCloseCode()`
+and `getServerCloseReason()` (see "Handle Server-Initiated Closes" under Best Practices below).
+If a connection-lost handler throws an exception, that exception can reach the caller instead.
 
 **Reasons for Server-Initiated Close:**
 - Administrator forced close
